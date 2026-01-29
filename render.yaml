@@ -1,0 +1,41 @@
+# Render Blueprint for Task Manager
+
+services:
+  # Backend Service
+  - type: web
+    name: taskmanager-backend
+    env: docker
+    dockerfilePath: ./backend/Dockerfile
+    dockerContext: ./backend
+    plan: free
+    region: oregon
+    envVars:
+      - key: PORT
+        value: 5000
+      - key: MONGODB_URI
+        sync: false
+      - key: JWT_SECRET
+        generateValue: true
+      - key: NODE_ENV
+        value: production
+    healthCheckPath: /
+
+  # Frontend Service  
+  - type: web
+    name: taskmanager-frontend
+    env: docker
+    dockerfilePath: ./frontend/Dockerfile
+    dockerContext: ./frontend
+    plan: free
+    region: oregon
+    buildCommand: |
+      export REACT_APP_API_URL=https://taskmanager-backend.onrender.com/api
+    envVars:
+      - key: REACT_APP_API_URL
+        value: https://taskmanager-backend.onrender.com/api
+    healthCheckPath: /
+
+databases:
+  - name: taskmanager-mongodb
+    plan: free
+    region: oregon
